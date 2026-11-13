@@ -1,0 +1,26 @@
+# Python environment and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.*
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary Office files
+~$*
+# Coursework submissions and earlier planning notes
+submission/
+NEXT_STEPS.md
+Revised_Module1_Module2_Discussions.md

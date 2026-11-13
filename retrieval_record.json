@@ -1,0 +1,36 @@
+{
+  "source_url": "https://archive.ics.uci.edu/static/public/468/online%2Bshoppers%2Bpurchasing%2Bintention%2Bdataset.zip",
+  "retrieved_date": "2026-11-06",
+  "source_filename": "online_shoppers_intention.csv",
+  "sha256": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
+  "bytes": 1072063,
+  "shape": [
+    12330,
+    18
+  ],
+  "columns": [
+    "Administrative",
+    "Administrative_Duration",
+    "Informational",
+    "Informational_Duration",
+    "ProductRelated",
+    "ProductRelated_Duration",
+    "BounceRates",
+    "ExitRates",
+    "PageValues",
+    "SpecialDay",
+    "Month",
+    "OperatingSystems",
+    "Browser",
+    "Region",
+    "TrafficType",
+    "VisitorType",
+    "Weekend",
+    "Revenue"
+  ],
+  "target_counts": {
+    "False": 10422,
+    "True": 1908
+  },
+  "status": "Raw file retrieved and structural check only. No cleaning, imputation, deduplication, feature selection, encoding, splitting or modeling performed."
+}
