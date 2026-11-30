@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Purchase Completion | Sabri Hamdaoui</title>
+  <meta name="description" content="A data analytics case study of 12,330 shopping sessions: browsing patterns, reproducible machine learning, and the trade-off between purchase recall and false positives.">
+  <meta name="theme-color" content="#101f2a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Understanding online purchase completion | Sabri Hamdaoui">
+  <meta property="og:description" content="12,330 sessions. A reproducible classification study. Explore the findings, compare models, and read the report.">
+  <meta property="og:image" content="https://sabrouch36.github.io/capstone-purchase-completion/assets/social-preview.png">
+  <meta property="og:url" content="https://sabrouch36.github.io/capstone-purchase-completion/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Sabri Hamdaoui, back to top"><span class="brand-mark" aria-hidden="true">SH</span><span>Sabri Hamdaoui<span class="wordmark-sub">Data analytics</span></span></a>
+    <nav aria-label="Main navigation"><a href="#findings">Findings</a><a href="#approach">Approach</a><a href="#results">Results</a><a href="#resources">Resources</a></nav>
+    <a class="header-code" href="https://github.com/sabrouch36/capstone-purchase-completion">View code</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">E-commerce analytics / Master's capstone / 2026</p>
+          <h1 id="hero-title">Understanding online <em>purchase completion.</em></h1>
+          <p class="hero-lead">What can a shopping session tell us about a purchase? A study of browsing behavior and the trade-off between detecting purchases and generating false positives.</p>
+          <div class="hero-actions"><a class="button button-mint" href="#findings">Explore the findings</a><a class="button button-outline" href="downloads/Hamdaoui_Capstone_Final_Report.pdf" download>Download report</a></div>
+          <p class="hero-credit">Sabri Hamdaoui <span aria-hidden="true">/</span> Northwest Missouri State University</p>
+        </div>
+        <div class="hero-panel">
+          <div class="panel-top"><p class="panel-kicker">The decision in practice</p><span class="panel-sample">2,466 test sessions</span></div>
+          <h2>How many purchases<br>does the model find?</h2>
+          <div class="model-switch" role="group" aria-label="Choose model for comparison"><button data-model="baseline" aria-pressed="false">Majority reference</button><button data-model="balanced" aria-pressed="true">Balanced model</button></div>
+          <div class="detection-summary">
+            <svg class="detection-ring" viewBox="0 0 160 160" aria-hidden="true"><circle class="ring-track" cx="80" cy="80" r="63"/><circle id="detection-arc" class="ring-fill" cx="80" cy="80" r="63" pathLength="100" stroke-dasharray="69.1099 100"/><text x="80" y="78" text-anchor="middle" id="ring-number">264</text><text x="80" y="99" text-anchor="middle" class="ring-caption">detected</text></svg>
+            <div><p class="detected-fraction"><span data-value="tp">264</span><span>of 382 purchases</span></p><p class="detection-description" id="detection-description">69.11% recall, with 738 false positives.</p></div>
+          </div>
+          <div class="outcome-legend"><span><i class="legend-dot mint"></i>Detected purchases</span><span><i class="legend-dot muted"></i>Missed purchases</span></div>
+          <p class="panel-footnote">Compare the selected model with a reference that always predicts no purchase. The model threshold is 0.5.</p>
+        </div>
+      </div>
+      <div class="hero-facts wrap"><div><strong>12,330</strong><span>Shopping sessions</span></div><div><strong>16</strong><span>Retained predictors</span></div><div><strong>60 / 20 / 20</strong><span>Train / validation / test</span></div><div><strong>UCI</strong><span>Public source dataset</span></div></div>
+    </section>
+
+    <section class="section section-findings wrap" id="findings" aria-labelledby="findings-title">
+      <div class="section-heading"><p class="eyebrow">What the data show</p><h2 id="findings-title">Purchase sessions show<br>greater product engagement.</h2><p>Training-only analysis shows higher median product-page counts and browsing duration for sessions that end in a purchase. The distributions overlap, so engagement alone does not separate the outcomes.</p></div>
+      <div class="findings-layout">
+        <div class="finding-explorer">
+          <div class="finding-tabs" role="group" aria-label="Choose browsing comparison"><button data-finding="pages" aria-pressed="true">Product pages</button><button data-finding="duration" aria-pressed="false">Browsing duration</button><button data-finding="visitor" aria-pressed="false">Visitor type</button></div>
+          <div class="chart-intro"><h3 id="finding-title">Median product pages visited</h3><p id="finding-subtitle">Training subset · 7,398 sessions</p></div>
+          <div id="finding-bars" class="finding-bars" aria-live="polite"></div>
+          <p class="chart-note" id="finding-note">Purchase sessions visited a median of 29 product pages, compared with 16 for nonpurchase sessions.</p>
+        </div>
+        <div class="finding-aside"><p class="small-label">Interpretation</p><h3>An association worth investigating.</h3><p>Product-page engagement is related to purchase completion in this dataset. It does not establish that making a visitor browse longer would cause a purchase.</p><button class="text-link" data-figure="03_browsing_by_outcome.png" data-caption="Product-page counts and durations by outcome. Training subset, n = 7,398. The symmetric logarithmic scale retains zeros; duration uses source-recorded units.">View the original boxplots</button><div class="training-note"><strong>Exploration stayed in the training data.</strong><p>Validation selected the configuration. A separate test partition assessed its final performance.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section approach" id="approach" aria-labelledby="approach-title"><div class="wrap">
+      <div class="section-heading"><p class="eyebrow">A reproducible approach</p><h2 id="approach-title">Keep the evaluation separate.</h2><p>The workflow follows the analytics lifecycle, from preserving the source data to documenting the consequences of classification errors.</p></div>
+      <div class="process-grid"><article><span class="process-icon" aria-hidden="true">↧</span><h3>Collect and prepare</h3><p>Preserve the UCI source, audit data quality, retain valid zeros and outliers, and exclude <code>PageValues</code> as a precaution against possible outcome leakage.</p></article><article><span class="process-icon" aria-hidden="true">▥</span><h3>Explore and model</h3><p>Explore training records. Fit scaling and categorical encoding within pipelines. Compare standard and class-weighted Logistic Regression against a majority reference.</p></article><article><span class="process-icon" aria-hidden="true">◎</span><h3>Select and evaluate</h3><p>Select the balanced configuration using validation F1 at a 0.5 threshold. Evaluate the train-fitted model on the held-out test partition.</p></article></div>
+      <div class="split-container"><div class="split-header"><h3>One fixed grouped partition</h3><span>Identical predictor profiles stay together</span></div><div class="split-bar" role="img" aria-label="Training 60 percent, validation 20 percent, test 20 percent"><div class="split-train">60%</div><div class="split-validation">20%</div><div class="split-test">20%</div></div><div class="split-labels"><p><strong>Training</strong><span>7,398 sessions</span></p><p><strong>Validation</strong><span>2,466 sessions</span></p><p><strong>Test</strong><span>2,466 sessions</span></p></div><p class="chart-note">StratifiedGroupKFold generated the saved allocation. This was a fixed split, not a reported five-fold cross-validation experiment. The selected model was not refitted on training plus validation.</p></div>
+    </div></section>
+
+    <section class="section wrap" id="results" aria-labelledby="results-title">
+      <div class="section-heading"><p class="eyebrow">Held-out test results</p><h2 id="results-title">Purchase detection comes<br>with substantial false positives.</h2><p>The balanced model finds purchases the majority reference misses. Its precision shows why the current predictions require further review before practical marketing use.</p></div>
+      <div class="metric-strip" aria-label="Selected balanced model test metrics"><div><span>Purchase recall</span><strong>69.11<span>%</span></strong><small>264 of 382 purchases detected</small></div><div><span>Purchase precision</span><strong>26.35<span>%</span></strong><small>264 of 1,002 purchase predictions correct</small></div><div><span>ROC-AUC</span><strong>0.7356</strong><small>Ranking across thresholds</small></div><div><span>F1 score</span><strong>0.3815</strong><small>Balance of precision and recall</small></div></div>
+      <div class="results-layout">
+        <div class="matrix-panel"><div class="matrix-heading"><h3>Explore the prediction errors</h3><p>Choose a model, then select a cell.</p></div><div class="model-switch light" role="group" aria-label="Choose confusion matrix model"><button data-model="baseline" aria-pressed="false">Majority reference</button><button data-model="balanced" aria-pressed="true">Balanced model</button></div><p class="matrix-model" id="matrix-model">Balanced Logistic Regression · threshold 0.5</p><div class="matrix"><div class="matrix-axis">Actual / Predicted</div><div class="matrix-column">No purchase</div><div class="matrix-column">Purchase</div><div class="matrix-row">No purchase</div><button class="matrix-cell true-negative" data-cell="tn" aria-label="1,346 true negatives"><strong>1,346</strong><span>Correct nonpurchases</span></button><button class="matrix-cell false-positive" data-cell="fp" aria-label="738 false positives"><strong>738</strong><span>False positives</span></button><div class="matrix-row">Purchase</div><button class="matrix-cell false-negative" data-cell="fn" aria-label="118 false negatives"><strong>118</strong><span>Missed purchases</span></button><button class="matrix-cell true-positive" data-cell="tp" aria-label="264 true positives"><strong>264</strong><span>Detected purchases</span></button></div><p class="cell-explanation" id="cell-explanation" aria-live="polite">The selected model found 264 purchases and missed 118. It also generated 738 false positives.</p></div>
+        <div class="comparison-panel"><h3>Why accuracy alone is incomplete</h3><p class="comparison-description">The majority reference scores higher on accuracy because most sessions do not end in a purchase. It detects none of the purchases.</p><div class="comparison-legend"><span><i class="legend-dot baseline"></i>Majority reference</span><span><i class="legend-dot blue"></i>Balanced model</span></div><div id="metric-comparison" class="metric-comparison"></div><p class="chart-note">All scores use the 2,466-session test partition. The balanced model's average precision is 0.3236 versus 0.1549 for the reference.</p><button class="text-link" data-figure="07_test_model_comparison.png" data-caption="Saved test metric comparison, n = 2,466. The selected model uses a 0.5 decision threshold.">View the saved comparison chart</button></div>
+      </div>
+      <div class="limitations"><div><p class="eyebrow">What these results support</p><h3>A transparent assessment<br>of predictive signal.</h3></div><div><p>The results describe associations and held-out classification performance. They do not establish causal effects, profitable interventions, or reliable early-session prediction.</p><ul><li>A single historical dataset limits generalizability.</li><li>Completed-session features need prediction-time availability review.</li><li>False-positive costs and intervention benefits were not measured.</li><li>Future model or threshold comparisons need a new evaluation plan.</li></ul></div></div>
+    </section>
+
+    <section class="section resources" id="resources" aria-labelledby="resources-title"><div class="wrap resources-layout"><div><p class="eyebrow">Explore the work</p><h2 id="resources-title">The analysis,<br>with its evidence.</h2><p>Read the report, inspect the code, or review the original data source.</p><p class="resource-status">Final report and analytical workflow completed.<br>Tableau is an optional future extension.</p></div><div class="resource-links"><a href="downloads/Hamdaoui_Capstone_Final_Report.pdf" download><span><strong>Final project report</strong><small>PDF · 9 pages</small></span><span class="resource-tag">PDF</span></a><a href="https://github.com/sabrouch36/capstone-purchase-completion"><span><strong>Code and evaluation outputs</strong><small>Python, data preparation, metrics, and charts</small></span><span class="resource-tag">GitHub</span></a><a href="https://doi.org/10.24432/C5F88Q"><span><strong>Original UCI dataset</strong><small>Sakar and Kastro · 12,330 shopping sessions</small></span><span class="resource-tag">Data</span></a><a href="downloads/Hamdaoui_Capstone_Final_Report.docx" download><span><strong>Editable project report</strong><small>Word document</small></span><span class="resource-tag">DOCX</span></a></div></div></section>
+  </main>
+  <footer class="site-footer wrap"><div><strong>Sabri Hamdaoui</strong><p>M.S. Data Analytics capstone · Northwest Missouri State University · 2026</p></div><div class="footer-links"><a href="https://github.com/sabrouch36">GitHub</a><a href="https://www.linkedin.com/in/hamdaoui-sabri-b27a13203/">LinkedIn</a></div><p class="attribution">Data: Sakar, C., and Kastro, Y. (2018). <a href="https://doi.org/10.24432/C5F88Q">Online Shoppers Purchasing Intention Dataset</a>, UCI Machine Learning Repository. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. All charts and reported results are from this project's analysis.</p></footer>
+  <dialog id="figure-dialog" aria-labelledby="figure-caption"><button class="dialog-close" aria-label="Close chart">Close</button><img id="figure-image" alt=""><p id="figure-caption"></p></dialog>
+</body>
+</html>
