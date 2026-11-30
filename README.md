@@ -1,161 +1,80 @@
 # Predicting Online Purchase Completion Using Machine Learning
 
-An e-commerce analytics capstone by **Sabri Hamdaoui**, M.S. Data Analytics, Northwest Missouri State University.
+**A data analytics capstone by Sabri Hamdaoui** · M.S. Data Analytics, Northwest Missouri State University
 
-This project examines how shopping-session characteristics relate to purchase completion using data preparation, exploratory analysis, classification, and interpretation of results.
+An analysis of 12,330 shopping sessions that connects browsing patterns with purchase completion and evaluates the practical trade-off between purchase detection and false positives.
 
-**Current status:** Data preparation, fixed grouped partitioning, training-only EDA, predictive modeling, held-out evaluation, and visualization of test results are complete. The Tableau dashboard remains planned.
+[Project website](https://sabrouch36.github.io/capstone-purchase-completion/) · [Final report (PDF)](reports/Hamdaoui_Capstone_Final_Report.pdf) · [Detailed analysis](documentation/analysis-details.md) · [Modeling code](modeling_step_by_step.py)
 
-## Research question
+![Project overview: 69.11% recall, 26.35% precision, and 0.7356 ROC-AUC on held-out test data](docs/assets/social-preview.png)
 
-Which browsing and session characteristics are associated with purchase completion, and how accurately can classification models distinguish sessions with and without a purchase?
+## Business question
 
-## Dataset and preparation
+Which browsing and session characteristics are associated with purchase completion, and how well can classification distinguish sessions with and without a purchase?
 
-- **Source:** [Online Shoppers Purchasing Intention Dataset, UCI](https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset).
-- **Original data:** 12,330 sessions, 17 potential predictors, and the binary `Revenue` outcome.
-- **Target:** `Revenue = 1` indicates a purchase; `0` indicates no purchase. It is not a dollar amount.
-- **Prepared data:** 12,330 rows and 17 columns: 16 predictors plus the target, before categorical encoding.
-- **Quality checks:** No missing cells, negative or infinite numeric values, or violations of the checked rate/proximity constraints were found.
-- **Repeated rows:** 125 additional exact full-row copies were identified. All were retained because identical summaries do not establish erroneous duplication.
-- **Transformations:** `PageValues` was excluded as a precaution against possible outcome leakage. `Revenue` and `Weekend` were converted to binary integers.
-- **Categorical codes:** Operating system, browser, region, and traffic-source codes are nominal labels.
+The intended audience is e-commerce analysts and marketing teams investigating conversion patterns. The study assesses predictive signal and classification errors; it does not claim measured revenue gains or production readiness.
 
-The original CSV is preserved. Valid zeros and potential outliers were retained. No missing-value imputation, capping, row deletion, or resampling was applied. Learned encoding and scaling were subsequently fitted within the training partition for modeling.
+## At a glance
 
-## Fixed partitions and evaluation integrity
+| Item | Scope |
+| --- | --- |
+| Data | UCI Online Shoppers Purchasing Intention Dataset |
+| Unit and target | Shopping session; `Revenue` indicates purchase occurrence, not a dollar amount |
+| Size | 12,330 sessions; 16 retained predictors plus the target |
+| Development | 7,398 training / 2,466 validation / 2,466 test sessions |
+| Comparison | Majority reference, standard Logistic Regression, balanced Logistic Regression |
+| Selection | Highest validation purchase-class F1 at a fixed 0.5 decision threshold |
+| Tools | Python, pandas, NumPy, scikit-learn, Matplotlib, seaborn |
+| Status | Analysis, final report, and project website source completed |
 
-Identical profiles of all 16 retained predictors are grouped together, excluding `Revenue` from group construction.
+## Principal findings
 
-The saved partition uses `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`: fold 0 is test, fold 1 is validation, and folds 2-4 are training.
+- **Browsing patterns:** Purchase sessions had higher training medians for product pages (29 versus 16) and product-page duration (1,123.47 versus 522.27, in source-recorded units). Distributions overlap; these are associations, not causal effects.
+- **Purchase detection:** The selected balanced model detected 264 of 382 actual test purchases, giving **69.11% recall**.
+- **The trade-off:** It produced **738 false positives**. Only **26.35%** of its 1,002 purchase predictions were correct, which limits direct operational use.
 
-| Partition | Sessions | Purpose |
-| --- | ---: | --- |
-| Training | 7,398 | Detailed EDA and fitting preprocessing and models |
-| Validation | 2,466 | Comparing configurations and selecting the model |
-| Test | 2,466 | Final evaluation after model selection |
+![Balanced model confusion matrix on 2,466 test sessions](output/charts/06_test_confusion_matrix.png)
 
-`output/partition_manifest.csv` is authoritative and must remain unchanged. `source_row` identifies the original 1-based CSV row position. Group and partition identifiers are metadata, not predictors.
+## Held-out test performance
 
-The scripts validate data alignment and check that identical predictor profiles do not cross partitions. Detailed EDA uses training data only. Learned preprocessing is fitted on training data and applied to validation and test data.
-
-## Exploratory findings
-
-Training data contain 6,254 nonpurchase sessions and 1,144 purchase sessions: a purchase rate of 15.46%.
-
-![Training purchase outcomes](output/charts/01_purchase_outcomes.png)
-
-Product-page counts and durations are right-skewed. Product-page count has mean 32.13 and median 18; duration has mean 1,204.20 and median 606.67. Durations are reported as recorded without assigning an undocumented time unit.
-
-| Training outcome | Median product-page count | Median product-page duration |
-| --- | ---: | ---: |
-| No purchase | 16 | 522.27 |
-| Purchase | 29 | 1,123.47 |
-
-![Training browsing behavior by purchase outcome](output/charts/03_browsing_by_outcome.png)
-
-Purchase sessions have higher browsing medians, but the distributions overlap. These associations do not establish causality.
-
-| Visitor type | Sessions | Purchases | Purchase rate within category |
-| --- | ---: | ---: | ---: |
-| New visitor | 1,020 | 242 | 23.73% |
-| Returning visitor | 6,323 | 893 | 14.12% |
-| Other | 55 | 9 | 16.36% |
-
-New visitors have the highest observed rate, while returning visitors account for the most purchases. The small `Other` category requires caution.
-
-Selected Spearman correlations are 0.882 between product-page count and duration, -0.519 between page count and `ExitRates`, and 0.589 between `BounceRates` and `ExitRates`. Nominal codes were excluded.
-
-![Training Spearman correlations](output/charts/05_spearman_correlations.png)
-
-The 1.5 × IQR rule flagged 611 sessions (8.26%) for page count and 561 (7.58%) for duration. Upper boundaries were 84.50 and 3,450.63. Flagged sets may overlap; all training rows were retained.
-
-The exploratory candidate `AvgProductPageDuration` is duration divided by page count when count is positive. It has 7,374 valid training values and 24 undefined values. Its median is 27.51 for nonpurchase sessions and 35.53 for purchase sessions. This candidate was not included in the evaluated models; its predictive benefit remains untested.
-
-## Predictive pipeline
-
-1. Load the prepared data and existing partition manifest.
-2. Validate row alignment, target values, missingness, and group separation.
-3. Fit preprocessing on training data: standardize nine numeric predictors and one-hot encode seven categorical predictors.
-4. Fit a majority-class reference and standard and class-balanced Logistic Regression configurations.
-5. Compare validation results and select the balanced configuration for its higher purchase-class F1 and recall.
-6. Evaluate the selected model and reference on the held-out test partition.
-7. Save metrics, the selected model's confusion matrix, and result visualizations.
-
-Categorical predictors are `Month`, `OperatingSystems`, `Browser`, `Region`, `TrafficType`, `VisitorType`, and `Weekend`. Encoding handles previously unseen categories.
-
-Both Logistic Regression configurations use `C=1.0`, `solver="lbfgs"`, and `max_iter=2000`. The balanced configuration adds `class_weight="balanced"`. The decision threshold remains 0.5.
-
-No broad hyperparameter search, threshold optimization, calibration, or resampling was performed. The selected pipeline was fitted on training data only; it was not refitted on combined training and validation data.
-
-## Validation results
-
-The positive class is purchase completion (`Revenue = 1`). AP means average precision.
-
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Majority reference | 0.8451 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 0.1549 |
-| Standard Logistic Regression | 0.8443 | 0.4643 | 0.0340 | 0.0634 | 0.7678 | 0.3508 |
-| Balanced Logistic Regression | 0.6646 | 0.2816 | 0.7513 | 0.4097 | 0.7664 | 0.3447 |
-
-Balanced Logistic Regression was selected because it detected substantially more purchases and achieved the highest validation F1. This came with lower precision and accuracy. Its ranking metrics did not improve over standard Logistic Regression.
-
-## Held-out test results
-
-The test partition contains 2,466 sessions: 2,084 nonpurchases and 382 purchases.
-
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | AP |
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Average precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Majority reference | 0.8451 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 0.1549 |
 | Selected balanced Logistic Regression | 0.6529 | 0.2635 | 0.6911 | 0.3815 | 0.7356 | 0.3236 |
 
-### Confusion matrix
+Purchase (`Revenue = 1`) is the positive class. Reference precision is reported as zero because it predicts no purchases. Its higher accuracy hides its failure to detect the minority class. Validation results and the complete interpretation are in the [analysis notes](documentation/analysis-details.md).
 
-Rows represent actual outcomes; columns represent predictions.
+## Analytical workflow
 
-| Actual outcome | Predicted no purchase | Predicted purchase |
-| --- | ---: | ---: |
-| No purchase | 1,346 | 738 |
-| Purchase | 118 | 264 |
+1. Preserve the original CSV and retrieval provenance; audit missingness, types, repeated rows, and numeric constraints.
+2. Exclude `PageValues` as a precaution against possible outcome leakage. Retain valid zeros, unusual observations, and repeated summaries.
+3. Preserve a fixed grouped partition: identical profiles of the 16 predictors stay together; `Revenue` is excluded from grouping.
+4. Explore training data only. Fit scaling and categorical encoding within training-only pipelines.
+5. Compare standard and balanced Logistic Regression on validation data, then select balanced Logistic Regression by validation F1.
+6. Evaluate the selected train-fitted pipeline once on the saved test partition and communicate errors alongside performance metrics.
 
-![Selected model test confusion matrix](output/charts/06_test_confusion_matrix.png)
+The model uses `C=1.0`, L2 regularization, `solver="lbfgs"`, `max_iter=2000`, and `class_weight="balanced"`. No threshold optimization, resampling, or broad hyperparameter search was performed. It was not refitted on training plus validation.
 
-![Test model comparison](output/charts/07_test_model_comparison.png)
+## Explore the project
 
-### Interpretation
-
-The selected model detected 264 of 382 purchases, giving 69.11% recall. It missed 118 purchases and generated 738 false positives. Of 1,002 predicted purchases, 26.35% were correct.
-
-The majority reference achieved higher accuracy by predicting no purchase for every session, but detected no purchases. Accuracy alone therefore gives an incomplete assessment.
-
-The balanced model improves purchase detection at a substantial false-positive cost. Its modest F1 and precision limit practical usefulness. These results do not establish production readiness, profitable interventions, or reliable early-session prediction.
-
-## Files
-
-| File or directory | Purpose |
+| Resource | Purpose |
 | --- | --- |
-| `clean_data.py` | Data audit, preparation, and grouping metadata |
-| `eda_step_by_step.py` | Training-only EDA and partition validation |
-| `modeling_step_by_step.py` | Model fitting, validation comparison, and final test evaluation |
-| `visualize_results.py` | Visualization of saved test results |
-| `raw/online_shoppers_intention.csv` | Preserved original UCI data |
-| `output/online_shoppers_cleaned.csv` | Prepared analytical data |
-| `output/split_groups.csv` | Predictor-profile grouping metadata |
-| `output/partition_manifest.csv` | Fixed partition assignments |
-| `output/validation_metrics.csv` | Validation metrics for three configurations |
-| `output/test_metrics.csv` | Final reference and selected-model metrics |
-| `output/test_confusion_matrix.csv` | Selected-model test confusion matrix |
-| `output/charts/` | Five EDA figures and two test-result figures |
-| `output/training_*.csv` | Training descriptive summaries and exploratory outputs |
-| `retrieval_record.json` | Original retrieval provenance |
+| [Final report](reports/Hamdaoui_Capstone_Final_Report.pdf) / [Word version](reports/Hamdaoui_Capstone_Final_Report.docx) | Complete academic report |
+| [Detailed analysis](documentation/analysis-details.md) | Data preparation, EDA, validation metrics, and interpretation |
+| [Project website source](docs/) | Responsive static case study with model and chart comparisons |
+| [clean_data.py](clean_data.py) | Data quality audit, preparation, and grouping |
+| [eda_step_by_step.py](eda_step_by_step.py) | Training-only EDA and fixed partition validation |
+| [modeling_step_by_step.py](modeling_step_by_step.py) | Pipelines, validation comparison, and final test evaluation |
+| [visualize_results.py](visualize_results.py) | Charts from saved test results |
+| [output/](output/) | Prepared data, immutable partition manifest, metrics, and summaries |
+| [output/charts/](output/charts/) | Five EDA figures and two test-result figures |
+| [raw/](raw/) / [retrieval record](retrieval_record.json) | Preserved source and provenance |
 
-The fitted pipeline is saved locally at `output/models/purchase_completion_logistic.joblib`. It is not included in the GitHub upload. The virtual environment is excluded from version control.
+The fitted pipeline is saved locally at `output/models/purchase_completion_logistic.joblib`; it is not distributed in the repository. The virtual environment is excluded from version control.
 
 ## Run locally on Windows
 
-The project was run using Python 3.14.4, pandas 3.1.1, NumPy 2.5.4, scikit-learn 1.8.0, Matplotlib 3.11.2, and seaborn 0.13.2. Dependency versions are recorded in `requirements.txt`.
-
-Open PowerShell in the project folder:
+Clone the repository, open PowerShell in its folder, and run:
 
 ```powershell
 py -m venv .venv
@@ -166,30 +85,22 @@ py -m venv .venv
 .\.venv\Scripts\python.exe visualize_results.py
 ```
 
-Keep the committed partition manifest in place. Scripts write their documented outputs under `output/`. Close any displayed figure window to return to the terminal.
+Keep the committed `output/partition_manifest.csv` in place. The scripts validate row alignment and group separation. Close displayed figure windows to return to the terminal.
 
-To regenerate only the test-result figures from existing saved results:
+The recorded environment used Python 3.14.4, pandas 3.1.1, NumPy 2.5.4, scikit-learn 1.8.0, Matplotlib 3.11.2, and seaborn 0.13.2. See [requirements.txt](requirements.txt) for pinned dependencies.
 
-```powershell
-.\.venv\Scripts\python.exe visualize_results.py
-```
+The case-study website in `docs/` uses HTML, CSS, and JavaScript without a build step. It is configured for GitHub Pages publication from the `main` branch's `/docs` folder.
 
-## Limitations and next steps
+## Limitations and future work
 
-The dataset was published in 2018. Its exact observation year and United States-only representativeness are not established.
+The source is historical, and its exact observation year and geographic representativeness are not established. Completed-session summaries do not validate early-session prediction. The evaluation used one fixed grouped split, not chronological or external validation, and no hypothesis tests or confidence intervals were computed.
 
-Completed-session summaries do not validate early-session prediction. Predictor availability at the intended prediction point requires further review. The grouped evaluation is not a chronological or external validation.
+Future work could examine prediction-time feature availability, obtain independent evaluation data, and measure intervention costs and benefits. Tableau and additional model comparisons are optional extensions under a new evaluation plan. The completed test results must not guide further tuning.
 
-Results describe associations and classification performance, not causal effects or measured business gains. The test results must not guide further model or threshold selection.
-
-Remaining work includes the planned Tableau dashboard and final report refinement. Random Forest was part of the initial plan but has not been implemented or evaluated.
-
-## Data attribution and references
+## Data attribution
 
 Sakar, C., & Kastro, Y. (2018). *Online Shoppers Purchasing Intention Dataset*. UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q.
 
-Source data are distributed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The analytical copy excludes `PageValues` and converts two Boolean fields; the original CSV is preserved.
+The source dataset is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The analytical copy excludes `PageValues` and converts two Boolean fields; the original CSV is preserved.
 
-- [NIST: What is EDA?](https://www.itl.nist.gov/div898/handbook/eda/section1/eda11.htm)
-- [NIST: Box Plot and IQR fences](https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm)
-- [scikit-learn: Cross-validation and grouped evaluation](https://scikit-learn.org/stable/modules/cross_validation.html)
+Method references: [NIST EDA](https://www.itl.nist.gov/div898/handbook/eda/section1/eda11.htm), [NIST boxplots](https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm), [scikit-learn grouped evaluation](https://scikit-learn.org/1.8/modules/cross_validation.html), and [Logistic Regression](https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html). Full references appear in the report.
